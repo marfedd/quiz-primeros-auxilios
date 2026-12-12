@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de primeros auxilios</title>
+<meta name="description" content="Preguntas de práctica sobre el curso de Primeros Auxilios: una opción, varias correctas, verdadero/falso y preguntas trampa.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='12' y='4' width='8' height='24' rx='1' fill='%23d62828'/><rect x='4' y='12' width='24' height='8' rx='1' fill='%23d62828'/></svg>">
+<style>
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e1dc;
+  --accent:#c62828; --accent-ink:#fff; --accent-soft:#fdecea;
+  --ok:#1f7a3a; --ok-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbe9e7; --warn:#8a5a00; --warn-soft:#fff4d6;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141416; --card:#1e1e21; --ink:#ececef; --muted:#9a9aa2; --line:#323238;
+    --accent:#ef5350; --accent-ink:#fff; --accent-soft:#3a1d1d;
+    --ok:#5cc97c; --ok-soft:#173222; --bad:#ff7a70; --bad-soft:#3a1c1a; --warn:#f0c060; --warn-soft:#352a10;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+header .logo{width:36px;height:36px;flex:none}
+header h1{font-size:1.25rem;margin:0;line-height:1.2}
+header p{margin:0;color:var(--muted);font-size:.875rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card + .card{margin-top:16px}
+h2{font-size:1.05rem;margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:10px;font-weight:600}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.link{border:none;background:none;padding:4px 0;color:var(--accent);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Setup */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin:8px 0 4px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:.925rem}
+.chk:hover{background:var(--bg)}
+.chk input{margin-top:4px;accent-color:var(--accent)}
+.chk .n{color:var(--muted);font-size:.8rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:none;background:var(--card);color:var(--ink);padding:8px 14px;font-weight:600;font-size:.9rem}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.field{margin-top:16px}
+.field > .lbl{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.hint{font-size:.825rem;color:var(--muted);margin-top:4px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:.875rem;color:var(--muted)}
+.stats b{color:var(--ink)}
+
+/* Quiz */
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.progress > i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.02em;padding:3px 8px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.tag.kind{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tag.trap{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.q{font-size:1.15rem;font-weight:650;margin:12px 0 16px;line-height:1.4}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:1rem;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--muted)}
+.opt .mk{flex:none;width:22px;height:22px;border:2px solid var(--muted);display:grid;place-items:center;margin-top:1px;font-size:.8rem;font-weight:800;color:transparent}
+.opt.radio .mk{border-radius:50%}
+.opt.box .mk{border-radius:6px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .mk{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .mk{border-color:var(--ok);background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .mk{border-color:var(--bad);background:var(--bad);color:#fff}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.opt:disabled{cursor:default}
+.opt .key{margin-left:auto;font-size:.75rem;color:var(--muted);flex:none;padding-top:2px}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft)} .fb.bad{background:var(--bad-soft)}
+.fb strong{display:block;margin-bottom:4px}
+.fb.ok strong{color:var(--ok)} .fb.bad strong{color:var(--bad)}
+.actions{margin-top:18px}
+
+/* Results */
+.score{font-size:3rem;font-weight:800;line-height:1;margin:4px 0}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:10px;align-items:center;font-size:.875rem}
+.bar .track{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar .track i{display:block;height:100%;border-radius:99px}
+.review{margin-top:8px;display:flex;flex-direction:column;gap:12px}
+.rv{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;padding:12px 14px}
+.rv.ok{border-left-color:var(--ok)}
+.rv .rq{font-weight:600;margin-bottom:6px}
+.rv ul{margin:4px 0 6px;padding-left:20px;font-size:.9rem}
+.rv li.c{color:var(--ok);font-weight:600}
+.rv li.w{color:var(--bad);text-decoration:line-through}
+.rv .ex{font-size:.875rem;color:var(--muted)}
+footer{margin-top:28px;font-size:.8rem;color:var(--muted);text-align:center}
+[hidden]{display:none !important}
+@media (max-width:480px){
+  .q{font-size:1.05rem}
+  .bar{grid-template-columns:1fr auto}
+  .bar .track{grid-column:1 / -1;order:3}
+  .opt .key{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="12" y="4" width="8" height="24" rx="1.5" fill="var(--accent)"/><rect x="4" y="12" width="24" height="8" rx="1.5" fill="var(--accent)"/></svg>
+    <div>
+      <h1>Quiz de primeros auxilios</h1>
+      <p>Práctica para el curso de 30 hs · <span id="total"></span> preguntas</p>
+    </div>
+  </header>
+
+  <!-- CONFIGURACIÓN -->
+  <section id="setup">
+    <div class="card">
+      <div class="spread">
+        <h2 style="margin:0">Temas</h2>
+        <div class="row">
+          <button class="btn link" id="all">Todos</button>
+          <span class="muted">·</span>
+          <button class="btn link" id="none">Ninguno</button>
+        </div>
+      </div>
+      <div class="topics" id="topics"></div>
+
+      <div class="field">
+        <span class="lbl">Cantidad de preguntas</span>
+        <div class="seg" id="count">
+          <button data-v="10">10</button><button data-v="20" class="on">20</button><button data-v="40">40</button><button data-v="0">Todas</button>
+        </div>
+        <div class="hint" id="avail"></div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Modo</span>
+        <div class="seg" id="mode">
+          <button data-v="practica" class="on">Práctica</button><button data-v="examen">Examen</button>
+        </div>
+        <div class="hint" id="modeHint">Ves si acertaste y la explicación después de cada pregunta.</div>
+      </div>
+
+      <div class="field">
+        <label class="chk" style="padding-left:0"><input type="checkbox" id="hard"> <span><b>Modo difícil</b><br><span class="muted small">No se indica si hay una o varias respuestas correctas: todas se responden con casillas.</span></span></label>
+      </div>
+
+      <div class="actions row">
+        <button class="btn primary" id="start">Empezar</button>
+        <button class="btn" id="startWrong" hidden>Repasar mis errores (<span id="wrongN">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="card" id="histCard" hidden>
+      <h2>Tu historial en este dispositivo</h2>
+      <div class="stats" id="hist"></div>
+      <div class="row" style="margin-top:10px"><button class="btn link" id="reset">Borrar historial</button></div>
+    </div>
+  </section>
+
+  <!-- PREGUNTA -->
+  <section id="quiz" hidden>
+    <div class="card">
+      <div class="spread small muted">
+        <span id="qnum"></span>
+        <span id="qscore"></span>
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="row">
+        <span class="tag" id="qtopic"></span>
+        <span class="tag kind" id="qkind"></span>
+      </div>
+      <div class="q" id="qtext"></div>
+      <div class="opts" id="opts"></div>
+      <div id="fb"></div>
+      <div class="actions spread">
+        <button class="btn link" id="quit">Salir</button>
+        <button class="btn primary" id="go" disabled>Responder</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section id="results" hidden>
+    <div class="card">
+      <div class="muted small">Resultado</div>
+      <div class="score" id="rscore"></div>
+      <div id="rmsg" class="muted"></div>
+      <div class="actions row">
+        <button class="btn primary" id="again">Otra ronda</button>
+        <button class="btn" id="retryWrong">Reintentar las que fallé</button>
+        <button class="btn" id="home">Volver al inicio</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Por tema</h2>
+      <div class="bars" id="rbars"></div>
+    </div>
+    <div class="card">
+      <div class="spread">
+        <h2 style="margin:0">Revisión</h2>
+        <div class="seg" id="rfilter"><button data-v="bad" class="on">Errores</button><button data-v="all">Todas</button></div>
+      </div>
+      <div class="review" id="review"></div>
+    </div>
+  </section>
+
+  <footer>Basado en el material del curso de Primeros Auxilios (Directrices FICR 2020). Herramienta de estudio: no reemplaza la capacitación práctica.</footer>
+</div>
+
+<script src="preguntas.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const LETTERS = "ABCDEFGHIJ";
+  PREGUNTAS.forEach((p, i) => p.id = i);
+  const TOPICS = [...new Set(PREGUNTAS.map(p => p.t))];
+
+  // ── almacenamiento local (tolerante a fallos)
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  let wrongSet = new Set(store.get("pa_wrong", []));
+  let hist = store.get("pa_hist", { rounds: 0, answered: 0, correct: 0 });
+
+  // ── estado
+  const cfg = { count: 20, mode: "practica", topics: new Set(store.get("pa_topics", TOPICS)), hard: store.get("pa_hard", false) };
+  cfg.topics = new Set([...cfg.topics].filter(t => TOPICS.includes(t)));
+  if (!cfg.topics.size) cfg.topics = new Set(TOPICS);
+  let round = null;
+
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const show = id => ["setup", "quiz", "results"].forEach(s => $("#" + s).hidden = s !== id);
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ── configuración
+  $("#total").textContent = PREGUNTAS.length;
+  function renderTopics(){
+    $("#topics").innerHTML = TOPICS.map(t => {
+      const n = PREGUNTAS.filter(p => p.t === t).length;
+      return `<label class="chk"><input type="checkbox" value="${esc(t)}" ${cfg.topics.has(t) ? "checked" : ""}><span>${esc(t)} <span class="n">${n}</span></span></label>`;
+    }).join("");
+    updateAvail();
+  }
+  function updateAvail(){
+    const n = PREGUNTAS.filter(p => cfg.topics.has(p.t)).length;
+    $("#avail").textContent = `${n} preguntas disponibles en los temas elegidos.`;
+    $("#start").disabled = n === 0;
+    store.set("pa_topics", [...cfg.topics]);
+  }
+  $("#topics").addEventListener("change", e => {
+    if (e.target.checked) cfg.topics.add(e.target.value); else cfg.topics.delete(e.target.value);
+    updateAvail();
+  });
+  $("#all").onclick = () => { cfg.topics = new Set(TOPICS); renderTopics(); };
+  $("#none").onclick = () => { cfg.topics = new Set(); renderTopics(); };
+  function seg(el, key, after){
+    el.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      cfg[key] = key === "count" ? +b.dataset.v : b.dataset.v;
+      after && after();
+    });
+  }
+  seg($("#count"), "count");
+  seg($("#mode"), "mode", () => {
+    $("#modeHint").textContent = cfg.mode === "practica"
+      ? "Ves si acertaste y la explicación después de cada pregunta."
+      : "Respondés todo sin ver resultados; al final se corrige y podés revisar.";
+  });
+  $("#hard").checked = cfg.hard;
+  $("#hard").onchange = e => { cfg.hard = e.target.checked; store.set("pa_hard", cfg.hard); };
+
+  function renderHome(){
+    renderTopics();
+    const wn = [...wrongSet].filter(id => PREGUNTAS[id]).length;
+    $("#wrongN").textContent = wn;
+    $("#startWrong").hidden = wn === 0;
+    $("#histCard").hidden = hist.rounds === 0;
+    if (hist.rounds) {
+      const pct = Math.round(100 * hist.correct / Math.max(1, hist.answered));
+      $("#hist").innerHTML = `<span>Rondas: <b>${hist.rounds}</b></span><span>Respondidas: <b>${hist.answered}</b></span><span>Aciertos: <b>${pct}%</b></span><span>Pendientes de repaso: <b>${wn}</b></span>`;
+    }
+    show("setup");
+  }
+  $("#reset").onclick = () => {
+    if (!confirm("¿Borrar historial y lista de errores?")) return;
+    wrongSet = new Set(); hist = { rounds: 0, answered: 0, correct: 0 };
+    store.set("pa_wrong", []); store.set("pa_hist", hist); renderHome();
+  };
+
+  // ── ronda
+  function makeItem(p){
+    const idx = p.o.map((_, i) => i);
+    const order = p.fixed ? idx : shuffle(idx);
+    return { p, order, multi: p.a.length > 1, sel: new Set(), done: false, ok: null };
+  }
+  function startRound(pool){
+    let qs = shuffle(pool);
+    if (cfg.count && pool !== null) qs = qs.slice(0, cfg.count);
+    round = { items: qs.map(makeItem), i: 0, mode: cfg.mode, hard: cfg.hard };
+    show("quiz"); renderQ(); window.scrollTo(0, 0);
+  }
+  $("#start").onclick = () => startRound(PREGUNTAS.filter(p => cfg.topics.has(p.t)));
+  $("#startWrong").onclick = () => {
+    const pool = [...wrongSet].map(id => PREGUNTAS[id]).filter(Boolean);
+    let qs = shuffle(pool); if (cfg.count) qs = qs.slice(0, cfg.count);
+    round = { items: qs.map(makeItem), i: 0, mode: cfg.mode, hard: cfg.hard };
+    show("quiz"); renderQ();
+  };
+  $("#quit").onclick = () => { if (confirm("¿Salir de la ronda? Se pierde el progreso.")) renderHome(); };
+
+  const cur = () => round.items[round.i];
+  const isBox = it => it.multi || round.hard || false;
+
+  function renderQ(){
+    const it = cur(), p = it.p, n = round.items.length;
+    $("#qnum").textContent = `Pregunta ${round.i + 1} de ${n}`;
+    const okSoFar = round.items.filter(x => x.done && x.ok).length;
+    const doneSoFar = round.items.filter(x => x.done).length;
+    $("#qscore").textContent = round.mode === "practica" && doneSoFar ? `${okSoFar}/${doneSoFar} correctas` : "";
+    $("#bar").style.width = (100 * round.i / n) + "%";
+    $("#qtopic").textContent = p.t;
+    const isVF = p.o === VF;
+    $("#qkind").textContent = round.hard ? (isVF ? "Verdadero o falso" : "Una o varias correctas")
+      : isVF ? "Verdadero o falso" : it.multi ? "Varias correctas" : "Una sola correcta";
+    $("#qtext").textContent = p.q;
+    const box = isBox(it);
+    $("#opts").innerHTML = it.order.map((oi, k) =>
+      `<button class="opt ${box ? "box" : "radio"}" data-oi="${oi}"><span class="mk"></span><span>${esc(p.o[oi])}</span><span class="key">${k + 1}</span></button>`
+    ).join("");
+    $("#fb").innerHTML = "";
+    paintSel();
+    if (it.done) reveal();
+  }
+  function paintSel(){
+    const it = cur();
+    $("#opts").querySelectorAll(".opt").forEach(b => {
+      const on = it.sel.has(+b.dataset.oi);
+      b.classList.toggle("sel", on);
+      b.querySelector(".mk").textContent = on ? (isBox(it) ? "✓" : "") : "";
+    });
+    const last = round.i === round.items.length - 1;
+    const go = $("#go");
+    if (it.done) { go.disabled = false; go.textContent = last ? "Ver resultados" : "Siguiente"; }
+    else { go.disabled = it.sel.size === 0; go.textContent = round.mode === "practica" ? "Responder" : (last ? "Terminar" : "Siguiente"); }
+  }
+  function toggle(oi){
+    const it = cur(); if (it.done) return;
+    if (isBox(it)) { it.sel.has(oi) ? it.sel.delete(oi) : it.sel.add(oi); }
+    else { it.sel = new Set([oi]); }
+    paintSel();
+  }
+  $("#opts").addEventListener("click", e => { const b = e.target.closest(".opt"); if (b) toggle(+b.dataset.oi); });
+
+  function grade(it){
+    const a = new Set(it.p.a);
+    it.ok = a.size === it.sel.size && [...a].every(x => it.sel.has(x));
+    it.done = true;
+  }
+  function reveal(){
+    const it = cur(), a = new Set(it.p.a);
+    $("#opts").querySelectorAll(".opt").forEach(b => {
+      const oi = +b.dataset.oi, s = it.sel.has(oi), c = a.has(oi);
+      b.disabled = true;
+      b.classList.remove("sel");
+      if (c && s) { b.classList.add("ok"); b.querySelector(".mk").textContent = "✓"; }
+      else if (!c && s) { b.classList.add("bad"); b.querySelector(".mk").textContent = "✕"; }
+      else if (c && !s) { b.classList.add("miss"); }
+    });
+    const trap = it.p.trap ? ` <span class="tag trap">Pregunta trampa</span>` : "";
+    let extra = "";
+    if (!it.ok && it.multi) {
+      const faltan = [...a].filter(x => !it.sel.has(x)).length, sobran = [...it.sel].filter(x => !a.has(x)).length;
+      extra = `<div class="small" style="margin-bottom:6px">${[faltan ? `Te faltaron ${faltan}` : "", sobran ? `marcaste ${sobran} de más` : ""].filter(Boolean).join(" y ")}.</div>`;
+    }
+    $("#fb").innerHTML = `<div class="fb ${it.ok ? "ok" : "bad"}"><strong>${it.ok ? "¡Correcto!" : "Incorrecto"}${trap}</strong>${extra}${esc(it.p.e || "")}</div>`;
+    paintSel();
+  }
+  function next(){
+    const it = cur();
+    if (round.mode === "practica" && !it.done) { grade(it); reveal(); return; }
+    if (round.mode === "examen" && !it.done) grade(it);
+    if (round.i < round.items.length - 1) { round.i++; renderQ(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else finish();
+  }
+  $("#go").onclick = () => { if (!$("#go").disabled) next(); };
+  document.addEventListener("keydown", e => {
+    if ($("#quiz").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 9) { const b = $("#opts").querySelectorAll(".opt")[n - 1]; if (b) toggle(+b.dataset.oi); }
+    else if (e.key === "Enter" && !$("#go").disabled) { e.preventDefault(); next(); }
+  });
+
+  // ── resultados
+  function finish(){
+    const items = round.items, ok = items.filter(x => x.ok).length, n = items.length;
+    items.forEach(x => x.ok ? wrongSet.delete(x.p.id) : wrongSet.add(x.p.id));
+    hist.rounds++; hist.answered += n; hist.correct += ok;
+    store.set("pa_wrong", [...wrongSet]); store.set("pa_hist", hist);
+
+    const pct = Math.round(100 * ok / n);
+    $("#rscore").textContent = `${ok}/${n} · ${pct}%`;
+    const traps = items.filter(x => x.p.trap), trapsOk = traps.filter(x => x.ok).length;
+    $("#rmsg").textContent = (pct >= 90 ? "Excelente. " : pct >= 70 ? "Bien, pero repasá los errores. " : "Hay que repasar. ")
+      + (traps.length ? `Preguntas trampa: ${trapsOk}/${traps.length}.` : "");
+    $("#retryWrong").hidden = ok === n;
+
+    const by = {};
+    items.forEach(x => { (by[x.p.t] ||= { ok: 0, n: 0 }).n++; if (x.ok) by[x.p.t].ok++; });
+    $("#rbars").innerHTML = Object.entries(by).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([t, v]) => {
+      const p = Math.round(100 * v.ok / v.n);
+      const col = p >= 80 ? "var(--ok)" : p >= 50 ? "var(--warn)" : "var(--bad)";
+      return `<div class="bar"><span>${esc(t)}</span><span class="track"><i style="width:${p}%;background:${col}"></i></span><span class="muted">${v.ok}/${v.n}</span></div>`;
+    }).join("");
+    renderReview("bad");
+    $("#rfilter").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === "bad"));
+    show("results"); window.scrollTo(0, 0);
+  }
+  function renderReview(filter){
+    const list = round.items.filter(x => filter === "all" || !x.ok);
+    $("#review").innerHTML = list.length ? list.map(x => {
+      const a = new Set(x.p.a);
+      const lis = x.order.map(oi => {
+        const c = a.has(oi), s = x.sel.has(oi);
+        if (c) return `<li class="c">${esc(x.p.o[oi])}${s ? "" : " <span class='muted'>(no la marcaste)</span>"}</li>`;
+        if (s) return `<li class="w">${esc(x.p.o[oi])}</li>`;
+        return `<li class="muted">${esc(x.p.o[oi])}</li>`;
+      }).join("");
+      return `<div class="rv ${x.ok ? "ok" : ""}"><div class="small muted">${esc(x.p.t)}${x.p.trap ? " · trampa" : ""}</div><div class="rq">${esc(x.p.q)}</div><ul>${lis}</ul><div class="ex">${esc(x.p.e || "")}</div></div>`;
+    }).join("") : `<p class="muted">¡Sin errores en esta ronda!</p>`;
+  }
+  $("#rfilter").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("#rfilter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    renderReview(b.dataset.v);
+  });
+  $("#again").onclick = () => $("#start").click();
+  $("#home").onclick = renderHome;
+  $("#retryWrong").onclick = () => {
+    const pool = round.items.filter(x => !x.ok).map(x => x.p);
+    round = { items: shuffle(pool).map(makeItem), i: 0, mode: cfg.mode, hard: cfg.hard };
+    show("quiz"); renderQ(); window.scrollTo(0, 0);
+  };
+
+  renderHome();
+})();
+</script>
+</body>
+</html>
